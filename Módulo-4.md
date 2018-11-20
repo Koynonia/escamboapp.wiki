@@ -1,4 +1,4 @@
-| [Home](https://bitbucket.org/dev-rubyonrails/escamboapp/wiki/Home) |
+| [Home](https://github.com/Koynonia/escamboapp/wiki) |
 
 
 # CONFIGURANDO UM VPS #
