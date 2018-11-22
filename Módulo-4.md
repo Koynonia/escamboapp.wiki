@@ -650,5 +650,109 @@ git push origin master
 bundle exec cap production deploy
 ```
 
+## 27 - Habilitando o HTTPS ##
+
+Para proteger as informações existe o Certificado SSL (Secure Socket Layer), que criptografa os dados transmitidos entre o navegador e o servidor da web.
+
+O certificado SSL é indispensável para o seu site ([Vantagens do Certificado SSL](https://www.ssl.net.br/blog/vantagens-do-certificado-ssl/?utm_source=Blog&utm_campaign=Primeiros%20passos%20com%20Certificado%20SSL%20(https)&utm_medium=Vantagens%20do%20certificado%20SSL)).
+
+**Certificado Grátis**
+
+https://letsencrypt.org/
+
+https://certbot.eff.org
+
+**Ajustando o UFW**
+
+O firewall UFW está configura apenas para 'HTTP' e precisamos apagar esta regra e substituí-la pela 'FULL' que permite tanto 'HTTP' quanto 'HTTPS':
+```
+sudo ufw status
+sudo ufw allow 'Nginx Full'
+sudo ufw delete allow 'Nginx HTTP'
+sudo ufw status
+```
+
+**Instale o LetsEncrypt**
+Atualizamos o servidor e instalamos o LetsEncrypt:
+```
+sudo apt-get update
+sudo apt-get -y install letsencrypt
+```
+
+**/etc/nginx/sites-enabled/default**
+
+A configuração serve para verificar se o site está se comunicando com a autoridade certificadora, permitindo a chamada e indicando o caminho para a gravação de arquivos necessários para confirmação e autenticação do site:
+```
+location ~ /.well-known {
+ allow all;
+ root /var/www/escamboapp;
+}
+```
+
+Finalizando com o reinicio do Nginx:
+```
+sudo nginx -t
+sudo service nginx restart
+```
+
+**Iniciar o LetsEncrypt**
+```
+sudo letsencrypt certonly --webroot --webroot-path /var/www/escamboapp -d escamboapp.com.br -d www.escamboapp.com.br
+```
+
+**Digite o email e confirme**
+
+![](https://i.imgur.com/52QLzom.png)
+
+**Aceite os termos**
+
+1[](https://i.imgur.com/yMoiFWV.png)
+
+*PS: Atualmente a mensagem é via terminal, sem a interface acima…*
+
+**Verifique**
+```
+ls /etc/letsencrypt/live/
+```
+
+**Diffie-Hellman group**
+
+Esta aplicação permite uma encriptação mais segura, sendo um passo recomendado para ter um site mais seguro. Para habilitar, basta realizar o comando:
+```
+sudo openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
+```
+
+**/etc/nginx/sites-enabled/escamboapp**
+
+Alterar a configuração do NGINX para habilitar os certificados criados usando o [Gist do Jackson Pires](https://gist.github.com/jacksonpires/69af12e70621fbf8ad76fdfd283e855a). Existe uma nova configuração que redireciona as chamadas da porta 80 (HTTP) para a porta 443 (SSL/HTTPS).
+```
+sudo nginx -t
+sudo service nginx restart
+```
+
+**Renovação automática**
+
+Por padrão o certificado gerado é preciso ser renovado por período, e para automatizar esta tarefa vamos utilizar o cron, escolhendo a opção desejada para abrir o arquivo de configuração no editor (o vim é a opção 3)
+:
+```
+:~# crontab -e
+
+no crontab for root - using an empty one
+
+Select an editor.  To change later, run 'select-editor'.
+  1. /bin/nano        <---- easiest
+  2. /usr/bin/vim.basic
+  3. /usr/bin/vim.tiny
+  4. /bin/ed
+```
+
+E adicionar a configuração abaixo:
+```
+30 2 * * * /usr/bin/letsencrypt renew >> /var/log/le-renew.log
+35 2 * * * /bin/systemctl reload nginx
+```
+
+
+
 
 😄
