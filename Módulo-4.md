@@ -577,6 +577,20 @@ Existe problemas com a gem *ratytrate*, e uma solução pode ser encontrada em:
 
 https://github.com/wazery/ratyrate/issues/42
 
+## 25 - Configurando o envio de emails (Servidor) ##
 
+O e-mail transacional surgiu como uma categoria de e-mail no final da década de 1990, quando os varejistas de comércio eletrônico começaram a enviar recibos de compra e notificações de remessa por e-mail. Foi então consolidada como uma categoria de e-mail em 2003, quando a Lei CAN-SPAM isentou “mensagens transacionais ou de relacionamento” das regras e regulamentos de e-mails comerciais ou de marketing tradicionais.
+
+Por isso, para evitar que as mensagens do servidor sejam identificadas como SPAM, iremos utilizar um serviço que forneça esta categoria de e-mail.
+
+**Alternativas**
+
+https://www.metachris.com/2016/03/free-transactional-email-services-the-best-alternativesto-mandrill/
+
+**Mailgun**
+
+https://www.mailgun.com/
+
+Adicione um domínio ao mailgun, seguindo as orientações de configuração para o servidor da Digital Ocean (A, TXT, MX, CNAME).
 
 😄
